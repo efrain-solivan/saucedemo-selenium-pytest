@@ -10,7 +10,7 @@ class CartPage(BasePage):
 
     def names(self):
         self.wait_for_url("/cart.html")
-        return [e.text for e in self.driver.find_elements(*self.ITEM_NAMES)]
+        return [e.text for e in self.find_all(self.ITEM_NAMES)]
 
     def checkout(self):
         self.click(self.CHECKOUT)

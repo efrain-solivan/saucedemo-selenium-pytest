@@ -21,7 +21,7 @@ def test_checkout_end_to_end(inventory, cart, checkout):
     assert subtotal == pytest.approx(29.99 + 7.99)
     assert total == pytest.approx(subtotal + tax, abs=0.01)
     assert checkout.finish() == "Thank you for your order!"
-    assert inventory.cart_count() == 0
+    assert inventory.wait_for_cart_count(0) == 0
 
 
 @pytest.mark.parametrize("first, last, postal, expected", [
