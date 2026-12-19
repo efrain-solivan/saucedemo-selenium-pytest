@@ -23,19 +23,11 @@ class InventoryPage(BasePage):
         self.wait_for_url("/inventory.html")
         return self.find(self.TITLE).text == "Products"
 
-    def _texts(self, locator):
-        # Presence alone is not enough on a slow render: wait until every
-        # matched element actually has text before reading it.
-        def ready(driver):
-            texts = [e.text for e in driver.find_elements(*locator)]
-            return texts if texts and all(texts) else False
-        return self.wait.until(ready)
-
     def names(self):
-        return self._texts(self.ITEM_NAMES)
+        return self.texts(self.ITEM_NAMES)
 
     def prices(self):
-        return [float(t.lstrip("$")) for t in self._texts(self.ITEM_PRICES)]
+        return [float(t.lstrip("$")) for t in self.texts(self.ITEM_PRICES)]
 
     def sort_by(self, value):
         Select(self.find(self.SORT)).select_by_value(value)
