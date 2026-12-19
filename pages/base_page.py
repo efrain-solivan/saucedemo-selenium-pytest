@@ -1,3 +1,4 @@
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -19,6 +20,26 @@ class BasePage:
     def find_all(self, locator):
         self.wait.until(EC.presence_of_element_located(locator))
         return self.driver.find_elements(*locator)
+
+    def texts(self, locator, timeout=5):
+        """Text of every match, once there is at least one and none is blank.
+
+        React swaps nodes while it re-renders (after a sort, or right after a
+        page change), so a node found a moment ago can be gone when we read it.
+        Treat that StaleElementReferenceException as "not ready yet" and read
+        again. On timeout return what is on screen now, so the test's
+        assertion shows the real state instead of a bare TimeoutException.
+        """
+        def ready(driver):
+            values = [e.text for e in driver.find_elements(*locator)]
+            return values if values and all(values) else False
+        try:
+            return WebDriverWait(
+                self.driver, timeout,
+                ignored_exceptions=[StaleElementReferenceException],
+            ).until(ready)
+        except TimeoutException:
+            return [e.text for e in self.driver.find_elements(*locator)]
 
     def click(self, locator):
         self.wait.until(EC.element_to_be_clickable(locator)).click()

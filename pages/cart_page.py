@@ -10,7 +10,11 @@ class CartPage(BasePage):
 
     def names(self):
         self.wait_for_url("/cart.html")
-        return [e.text for e in self.find_all(self.ITEM_NAMES)]
+        # The URL changes before React draws the cart, and the inventory page
+        # uses the same item-name locator. Wait for a cart-only element first so
+        # we never read the old page's nodes, then read with stale retries.
+        self.find(self.CHECKOUT)
+        return self.texts(self.ITEM_NAMES)
 
     def checkout(self):
         self.click(self.CHECKOUT)
